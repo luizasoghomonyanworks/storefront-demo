@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkwell Supply: demo storefront</title>
+<meta name="description" content="Demo storefront prototype with sample products: catalog, product pages, cart and checkout form, in English and Arabic. Payments are not connected.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;
+  --soft:#F4F5FA;
+  --ink:#0F1222;
+  --muted:#5B6072;
+  --line:#E4E6EF;
+  --cobalt:#2F4BFF;
+  --cobalt-deep:#1F36D6;
+  --butter:#FFE08A;
+  --danger:#C7303A;
+  --r-lg:32px;
+  --r-md:22px;
+  --r-sm:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Bricolage Grotesque","Readex Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px;line-height:1.5;
+}
+html[lang="ar"] body{font-family:"Readex Pro","Bricolage Grotesque",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.hero :focus-visible,.toast :focus-visible{outline-color:#fff}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:28px}
+
+.notice{margin:0;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;padding:8px 20px;text-align:center}
+
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:14px;padding-block:14px}
+.brand{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.brand small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--muted);margin-inline-start:8px}
+.search{flex:1;max-width:440px;margin-inline-start:auto}
+.search input{width:100%;padding:11px 18px;border:1px solid var(--line);border-radius:999px;background:var(--soft)}
+.search input:focus{background:#fff;border-color:var(--cobalt)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font-weight:700;line-height:1.2;white-space:nowrap;transition:transform .12s ease,background-color .12s ease}
+.pill:active{transform:scale(.97)}
+.pill.ghost{background:transparent;border:1px solid var(--line);font-weight:500}
+.pill.ghost:hover{background:var(--soft)}
+.pill.dark{background:var(--ink);color:#fff}
+.pill.dark:hover{background:#262B45}
+.pill.primary{background:var(--cobalt);color:#fff}
+.pill.primary:hover{background:var(--cobalt-deep)}
+.pill.light{background:#fff;color:var(--ink)}
+.pill.light:hover{background:var(--butter)}
+.pill.wide{width:100%;padding:15px 20px;font-size:18px}
+.pill[disabled]{opacity:.4;cursor:not-allowed}
+.badge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding-inline:6px;border-radius:999px;background:var(--butter);color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.badge.bump{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.35)}}
+
+.hero{margin-block:22px 0}
+.hero-panel{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:24px;background:var(--cobalt);color:#fff;border-radius:var(--r-lg);padding:64px 56px}
+.hero-panel::before,.hero-panel::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero-panel::before{width:520px;height:520px;inset-block-start:-260px;inset-inline-end:-120px;background:rgba(255,255,255,.1)}
+.hero-panel::after{width:300px;height:300px;inset-block-end:-170px;inset-inline-start:34%;background:rgba(15,18,34,.16)}
+.hero h2{position:relative;margin:0 0 18px;font-size:clamp(44px,7vw,92px);line-height:.95;font-weight:800;letter-spacing:-.045em}
+html[lang="ar"] .hero h2{letter-spacing:0;line-height:1.25;font-size:clamp(38px,6vw,76px);font-weight:700}
+.hero p{position:relative;margin:0 0 28px;max-width:38ch;font-size:20px;color:rgba(255,255,255,.86)}
+.pick{position:relative;z-index:1;justify-self:center;width:min(100%,360px);text-align:center}
+.pick-art{aspect-ratio:1/1;border-radius:50%;background:var(--butter);display:grid;place-items:center;animation:float 6s ease-in-out infinite}
+.pick-art svg{width:86%;height:auto}
+@keyframes float{50%{transform:translateY(-12px) rotate(-2deg)}}
+.pick-card{margin-top:-34px;position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--ink);border-radius:var(--r-md);padding:14px 14px 14px 18px;text-align:start;box-shadow:0 18px 40px rgba(15,18,34,.28)}
+html[dir="rtl"] .pick-card{padding:14px 18px 14px 14px}
+.pick-card .tag{display:block;font-size:14px;color:var(--muted)}
+.pick-card .what{display:block;font-weight:700;line-height:1.25}
+.pick-card .price{font-weight:800;font-variant-numeric:tabular-nums}
+
+.perks{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.perks li{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:var(--r-sm);padding:14px 18px;font-weight:500}
+.perks svg{flex:none;width:22px;height:22px}
+
+.shop{padding-block:54px 72px;scroll-margin-top:70px}
+.shop-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:26px}
+.shop-head h2{margin:0;font-size:clamp(28px,3.4vw,40px);font-weight:800;letter-spacing:-.03em;margin-inline-end:auto}
+html[lang="ar"] .shop-head h2{letter-spacing:0;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 18px;border:1px solid var(--line);background:#fff;border-radius:999px;font-weight:500;line-height:1.2}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sort{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.sort select{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
+
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 26px}
+.cell{display:flex;flex-direction:column}
+.shot{position:relative}
+.art{display:block;width:100%;padding:0;border:0;border-radius:var(--r-lg);aspect-ratio:1/1;overflow:hidden;background:var(--tone,#EEE)}
+.art svg{display:block;width:100%;height:100%;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.cell:hover .art svg,.art:focus-visible svg{transform:scale(1.08) rotate(-3deg)}
+.add{position:absolute;inset-block-end:14px;inset-inline-end:14px;box-shadow:0 8px 20px rgba(15,18,34,.22)}
+.info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 6px 0}
+.name{margin:0;font-size:19px;line-height:1.25;font-weight:700}
+.name button{all:unset;cursor:pointer}
+.name button:hover{text-decoration:underline;text-underline-offset:4px}
+.name button:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.price{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kind{grid-column:1/-1;color:var(--muted);font-size:15px}
+.empty{grid-column:1/-1;background:var(--soft);border-radius:var(--r-md);padding:28px;text-align:center}
+.empty button{all:unset;cursor:pointer;color:var(--cobalt);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+footer{background:var(--soft);padding-block:26px 30px;color:var(--muted);font-size:15px}
+footer p{margin:0;max-width:74ch}
+
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(15,18,34,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}
+.scrim.on{opacity:1;visibility:visible}
+.drawer{position:fixed;z-index:50;inset-block:0;inset-inline-end:0;width:min(440px,100vw);display:flex;flex-direction:column;background:#fff;border-start-start-radius:var(--r-lg);border-end-start-radius:var(--r-lg);box-shadow:-30px 0 80px rgba(15,18,34,.25);transform:translateX(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s}
+html[dir="rtl"] .drawer{transform:translateX(-105%)}
+.drawer.open,html[dir="rtl"] .drawer.open{transform:none;visibility:visible}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 6px}
+.drawer-head h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+html[lang="ar"] .drawer-head h2{letter-spacing:0;font-weight:700}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;padding:0}
+.icon-btn:hover{background:var(--soft)}
+.ship{padding:8px 24px 14px}
+.ship p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+.bar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--cobalt);transition:width .4s ease}
+.lines{list-style:none;margin:0;padding:0 24px;flex:1;overflow:auto}
+.lines li{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.lines li.fresh .thumb{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.12) rotate(-4deg)}}
+.thumb{grid-row:span 2;width:68px;height:68px;border-radius:18px;background:var(--tone,#EEE);overflow:hidden}
+.thumb svg{display:block;width:100%;height:100%}
+.lines .title{font-weight:700;line-height:1.25}
+.lines .amount{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qty{display:inline-flex;align-items:center;gap:4px}
+.qty .step{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700;line-height:1;padding:0}
+.qty .step:hover{background:var(--soft)}
+.qty .n{min-width:26px;text-align:center;font-variant-numeric:tabular-nums;font-weight:500}
+.remove{all:unset;cursor:pointer;color:var(--danger);font-size:15px;text-decoration:underline;text-underline-offset:3px;justify-self:end}
+.remove:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.cart-empty{display:block!important;padding:34px 0!important;border:0!important;text-align:center;color:var(--muted)}
+.drawer-foot{padding:16px 24px 24px;border-top:1px solid var(--line);background:#fff;border-end-start-radius:var(--r-lg)}
+.sums{margin:0 0 14px}
+.sums div{display:flex;justify-content:space-between;gap:12px;line-height:1.9;font-variant-numeric:tabular-nums}
+.sums dt{color:var(--muted)}
+.sums dd{margin:0;font-weight:500}
+.sums .total{font-size:22px;font-weight:800;margin-top:4px}
+.sums .total dt{color:var(--ink)}
+.sums .total dd{font-weight:800}
+
+.toast{position:fixed;z-index:60;inset-block-end:22px;left:50%;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 10px 10px 22px;box-shadow:0 18px 40px rgba(15,18,34,.35);transform:translate(-50%,140%);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
+html[dir="rtl"] .toast{padding:10px 22px 10px 10px}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast .pill{padding:8px 16px;flex:none}
+
+dialog{border:0;border-radius:var(--r-lg);padding:0;width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 28px);background:#fff;color:var(--ink);box-shadow:0 40px 120px rgba(15,18,34,.4)}
+dialog::backdrop{background:rgba(15,18,34,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#checkoutDlg{width:min(520px,calc(100vw - 28px))}
+.dlg{display:grid;grid-template-columns:1fr 1fr}
+.dlg .art{border-radius:0;aspect-ratio:auto;min-height:340px;cursor:default}
+.dlg .body{padding:34px 30px 30px;display:flex;flex-direction:column;gap:12px}
+.dlg h3{margin:0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.03em;padding-inline-end:40px}
+html[lang="ar"] .dlg h3{letter-spacing:0;line-height:1.3;font-weight:700}
+.dlg p{margin:0}
+.dlg .big{font-size:26px}
+.dlg .row{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:14px}
+.dlg .row .pill{flex:1}
+.x{position:absolute;inset-block-start:14px;inset-inline-end:14px}
+form.checkout{padding:30px;display:grid;gap:16px}
+form.checkout h3,.done h3{margin:0;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+html[lang="ar"] form.checkout h3,html[lang="ar"] .done h3{letter-spacing:0;font-weight:700;line-height:1.3}
+form.checkout p{margin:0;color:var(--muted)}
+form.checkout p[role="alert"]{color:var(--danger);font-weight:500}
+form.checkout p[role="alert"]:empty{display:none}
+.field{display:grid;gap:6px}
+.field label{font-weight:500}
+.field input,.field textarea{padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--soft);width:100%}
+.field input:focus,.field textarea:focus{background:#fff;border-color:var(--cobalt)}
+.field textarea{min-height:84px;resize:vertical}
+.done{padding:36px 30px;display:grid;gap:14px;justify-items:start}
+.done p{margin:0}
+.tick{width:56px;height:56px;border-radius:50%;background:var(--cobalt);display:grid;place-items:center}
+.tick svg{width:28px;height:28px}
+
+@media (max-width:1000px){
+  .hero-panel{grid-template-columns:1fr;padding:44px 32px 40px}
+  .pick{width:min(100%,300px)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .wrap{padding-inline:16px}
+  .topbar .wrap{flex-wrap:wrap;gap:10px}
+  .brand small{display:none}
+  .search{order:5;flex-basis:100%;max-width:none;margin:0}
+  .brand{font-size:21px}
+  .lang{margin-inline-start:auto}
+  .topbar .pill{padding:9px 14px}
+  .topbar .wrap{padding-block:10px}
+  .search input{padding:10px 16px}
+  .shop{scroll-margin-top:124px}
+  .hero{margin-block-start:14px}
+  .hero-panel{padding:34px 22px 30px;border-radius:26px}
+  .hero p{font-size:18px}
+  .perks{grid-template-columns:1fr}
+  .shop{padding-block:38px 56px}
+  .grid{gap:26px 14px}
+  .art{border-radius:24px}
+  .add{inset-block-end:10px;inset-inline-end:10px;padding:9px 14px}
+  .name{font-size:17px}
+  .info{grid-template-columns:1fr}
+  .dlg{grid-template-columns:1fr}
+  .dlg .art{min-height:220px}
+  .dlg .body{padding:24px 22px}
+  .drawer{border-radius:0}
+}
+@media (max-width:380px){
+  .brand{font-size:18px}
+  .topbar .pill{padding:8px 11px;font-size:15px}
+  .topbar .wrap{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .pick-art,.badge.bump,.lines li.fresh .thumb{animation:none}
+  .drawer,.toast,.scrim,.art svg,.bar i{transition:none}
+}
+</style>
+</head>
+<body>
+<p class="notice" data-t="notice"></p>
+
+<header class="topbar">
+  <div class="wrap">
+    <h1 class="brand">Inkwell Supply<small data-t="tagline"></small></h1>
+    <div class="search">
+      <label class="visually-hidden" for="q" data-t="searchLabel"></label>
+      <input id="q" type="search" autocomplete="off">
+    </div>
+    <button class="pill ghost lang" id="langBtn" type="button"></button>
+    <button class="pill dark" id="cartToggle" type="button" aria-controls="cart" aria-expanded="false"><span data-t="cart"></span><span class="badge" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="heroTitle">
+    <div class="hero-panel">
+      <div>
+        <h2 id="heroTitle" data-t="heroTitle"></h2>
+        <p id="heroLede"></p>
+        <a class="pill light" href="#shop" data-t="heroCta" style="text-decoration:none"></a>
+      </div>
+      <div class="pick">
+        <div class="pick-art" id="pickArt"></div>
+        <div class="pick-card">
+          <div>
+            <span class="tag" data-t="pickTag"></span>
+            <span class="what" id="pickName"></span>
+            <span class="price" id="pickPrice"></span>
+          </div>
+          <button class="pill primary" type="button" id="pickAdd" data-add="lamp"></button>
+        </div>
+      </div>
+    </div>
+    <ul class="perks" id="perks"></ul>
+  </section>
+
+  <section class="shop wrap" id="shop" aria-labelledby="shopTitle">
+    <div class="shop-head">
+      <h2 id="shopTitle" data-t="shopTitle"></h2>
+      <div class="chips" id="chips" role="group"></div>
+      <label class="sort"><span data-t="sortBy"></span>
+        <select id="sort"></select>
+      </label>
+    </div>
+    <ul class="grid" id="grid"></ul>
+    <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer><div class="wrap"><p data-t="footer"></p></div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="cart" aria-labelledby="cartTitle">
+  <div class="drawer-head">
+    <h2 id="cartTitle" data-t="cartTitle"></h2>
+    <button class="icon-btn" id="closeCart" type="button">&times;</button>
+  </div>
+  <div class="ship"><p id="shipMsg"></p><div class="bar"><i id="shipBar"></i></div></div>
+  <ul class="lines" id="lines"></ul>
+  <div class="drawer-foot">
+    <dl class="sums" id="sums"></dl>
+    <button class="pill primary wide" id="checkoutBtn" type="button" data-t="checkout"></button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button class="pill light" type="button" id="toastView" data-t="viewCart"></button></div>
+
+<dialog id="productDlg" aria-labelledby="pTitle"></dialog>
+<dialog id="checkoutDlg" aria-labelledby="cTitle"></dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  var INK = "#0F1222";
+  var S = 'fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  var Y = 'fill="#FFC93C" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"';
+  var W = 'fill="#FFFFFF" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"';
+  var R = 'fill="#F25C54" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"';
+  var D = 'fill="' + INK + '"';
+  function svg(inner) {
+    return '<svg viewBox="0 0 240 240" aria-hidden="true" focusable="false"><ellipse cx="120" cy="196" rx="72" ry="9" fill="rgba(15,18,34,.13)"/><g transform="translate(0 30)">' + inner + "</g></svg>";
+  }
+
+  var PRODUCTS = [
+    { id: "pencil", cat: "writing", price: 24, tone: "#E6DCFF",
+      name: { en: "Brass mechanical pencil", ar: "قلم رصاص ميكانيكي نحاسي" },
+      kind: { en: "0.5 mm lead", ar: "رصاص 0.5 مم" },
+      text: { en: "A weighty brass body that wears in with use. Takes standard 0.5 mm leads, with an eraser under the cap.", ar: "جسم نحاسي متين يزداد جمالًا مع الاستخدام. يعمل برصاص 0.5 مم القياسي، مع ممحاة تحت الغطاء." },
+      art: svg('<g transform="rotate(-28 120 90)"><rect x="46" y="80" width="128" height="20" ' + Y + '/><path d="M174 80l34 10-34 10z" ' + W + '/><path d="M198 87l10 3-10 3z" ' + D + '/><rect x="30" y="80" width="16" height="20" ' + R + '/><path d="M70 80v20M82 80v20" ' + S + '/></g>') },
+    { id: "pen", cat: "writing", price: 38, tone: "#FFE9A8",
+      name: { en: "Fountain pen", ar: "قلم حبر" },
+      kind: { en: "Fine steel nib", ar: "سن فولاذي رفيع" },
+      text: { en: "A smooth fine nib and a piston filler that holds a full day of notes. Works with any bottled ink.", ar: "سن رفيع ينساب بسلاسة وخزان حبر يكفي ليوم كامل من الكتابة. يعمل مع أي حبر سائل." },
+      art: svg('<g transform="rotate(-28 120 90)"><rect x="40" y="78" width="96" height="24" rx="12" ' + D + '/><rect x="136" y="80" width="34" height="20" ' + W + '/><path d="M170 80l40 10-40 10z" ' + W + '/><path d="M182 90h22" ' + S + '/><path d="M56 78v-10h60" ' + S + '/></g>') },
+    { id: "ink", cat: "writing", price: 14, tone: "#FFD9D2",
+      name: { en: "Bottled ink, midnight blue", ar: "زجاجة حبر أزرق داكن" },
+      kind: { en: "50 ml", ar: "50 مل" },
+      text: { en: "A deep blue that dries almost black. Well behaved on ordinary office paper.", ar: "أزرق عميق يجف بلون قريب من الأسود. مناسب لورق المكتب العادي." },
+      art: svg('<rect x="98" y="34" width="44" height="22" ' + W + '/><path d="M80 70c0-8 6-14 14-14h52c8 0 14 6 14 14v62c0 8-6 14-14 14H94c-8 0-14-6-14-14z" ' + W + '/><path d="M80 96h80v36c0 8-6 14-14 14H94c-8 0-14-6-14-14z" ' + D + '/><rect x="98" y="104" width="44" height="26" ' + Y + '/>') },
+    { id: "notebook", cat: "paper", price: 16, tone: "#D9E4FF",
+      name: { en: "Dot grid notebook", ar: "دفتر منقّط" },
+      kind: { en: "A5, 160 pages", ar: "A5، 160 صفحة" },
+      text: { en: "Lies flat when open. The dot grid is light enough to disappear behind your writing.", ar: "ينفتح بشكل مسطّح تمامًا. النقاط خفيفة ولا تزاحم كتابتك." },
+      art: svg('<rect x="70" y="26" width="104" height="128" ' + Y + '/><rect x="70" y="26" width="18" height="128" ' + D + '/><rect x="104" y="52" width="52" height="24" ' + W + '/><path d="M166 26v128" ' + S + '/>') },
+    { id: "ledger", cat: "paper", price: 9, tone: "#D8F1E1",
+      name: { en: "Ledger pad", ar: "دفتر ملاحظات مسطّر" },
+      kind: { en: "80 sheets, ruled", ar: "80 ورقة مسطّرة" },
+      text: { en: "Ruled sheets with a red margin, glued at the top so they tear off clean.", ar: "أوراق مسطّرة بهامش أحمر، ملصوقة من الأعلى لتُنزع بسهولة." },
+      art: svg('<rect x="66" y="30" width="108" height="124" ' + W + '/><rect x="66" y="30" width="108" height="16" ' + D + '/><path d="M78 66h84M78 82h84M78 98h84M78 114h84M78 130h84" stroke="#B9C6E4" stroke-width="3"/><path d="M92 46v108" stroke="#F25C54" stroke-width="3"/>') },
+    { id: "tabs", cat: "paper", price: 5, tone: "#FFE9A8",
+      name: { en: "Sticky index tabs", ar: "فواصل لاصقة" },
+      kind: { en: "Pack of 120", ar: "عبوة 120 قطعة" },
+      text: { en: "Small page markers in three colours. They peel off without taking the paper with them.", ar: "علامات صغيرة للصفحات بثلاثة ألوان، تُنزع دون أن تتلف الورق." },
+      art: svg('<rect x="52" y="48" width="136" height="92" ' + W + '/><rect x="64" y="34" width="28" height="44" fill="#2F4BFF" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><rect x="106" y="34" width="28" height="44" ' + R + '/><rect x="148" y="34" width="28" height="44" ' + D + '/><path d="M68 102h104M68 118h72" ' + S + '/>') },
+    { id: "lamp", cat: "desk", price: 64, tone: "#D8F1E1",
+      name: { en: "Clamp desk lamp", ar: "مصباح مكتب بمشبك" },
+      kind: { en: "Warm LED, dimmable", ar: "إضاءة LED دافئة قابلة للتعتيم" },
+      text: { en: "Clamps to the edge of the desk and leaves the surface free. Three brightness levels.", ar: "يثبَّت على حافة المكتب ويترك السطح خاليًا. ثلاث درجات للسطوع." },
+      art: svg('<path d="M70 150h56" ' + S + '/><path d="M98 150V104l52-40" ' + S + '/><circle cx="98" cy="104" r="6" ' + W + '/><path d="M134 42l44 30-20 22-40-28z" ' + Y + '/><path d="M150 96l-6 14M166 100l2 14M180 92l10 10" ' + S + '/>') },
+    { id: "mat", cat: "desk", price: 29, tone: "#FFD9D2",
+      name: { en: "Cork desk mat", ar: "مفرش مكتب من الفلين" },
+      kind: { en: "80 x 40 cm", ar: "80 × 40 سم" },
+      text: { en: "Soft under the wrist and quiet under a keyboard. Natural cork with a non-slip back.", ar: "ناعم تحت المعصم وهادئ تحت لوحة المفاتيح. فلين طبيعي بقاعدة مانعة للانزلاق." },
+      art: svg('<rect x="34" y="52" width="172" height="86" rx="10" ' + Y + '/><rect x="60" y="72" width="74" height="30" ' + W + '/><rect x="150" y="80" width="30" height="42" rx="15" ' + W + '/><path d="M70 82h54M70 92h40" ' + S + '/>') },
+    { id: "ruler", cat: "desk", price: 8, tone: "#D9E4FF",
+      name: { en: "Steel ruler", ar: "مسطرة فولاذية" },
+      kind: { en: "30 cm", ar: "30 سم" },
+      text: { en: "Etched markings that will not rub off, and a cork back so it stays where you put it.", ar: "علامات محفورة لا تزول، وقاعدة من الفلين تثبّتها في مكانها." },
+      art: svg('<g transform="rotate(-18 120 90)"><rect x="26" y="74" width="188" height="32" ' + W + '/><path d="M44 74v14M62 74v9M80 74v14M98 74v9M116 74v14M134 74v9M152 74v14M170 74v9M188 74v14" ' + S + '/><circle cx="200" cy="96" r="4" ' + D + '/></g>') }
+  ];
+  var BY_ID = {};
+  PRODUCTS.forEach(function (p) { BY_ID[p.id] = p; });
+
+  var T = {
+    en: {
+      notice: "Demo store with sample products. Payments are not connected, and no order is really placed.",
+      tagline: "desk goods", searchLabel: "Search products", searchPh: "Search pens, paper, lamps",
+      cart: "Cart", langBtn: "العربية", langLabel: "Switch to Arabic",
+      heroTitle: "Desk goods that earn their place",
+      heroLede: "Nine everyday tools, chosen to last. Free shipping from {a}.",
+      heroCta: "Shop the collection", pickTag: "This week's pick",
+      perk1: "Free shipping from {a}", perk2: "30-day returns", perk3: "Ships within 2 days",
+      shopTitle: "The collection", catLabel: "Filter by category", sortBy: "Sort by",
+      cat_all: "All", cat_writing: "Writing", cat_paper: "Paper", cat_desk: "Desk",
+      s_featured: "Featured", s_low: "Price, low to high", s_high: "Price, high to low", s_name: "Name",
+      add: "Add", addFull: "Add to cart", addAria: "Add {n} to cart", view: "View {n}",
+      added: "{n} added to cart", viewCart: "View cart",
+      cartTitle: "Your cart", close: "Close", count: "{c} items", count1: "1 item",
+      empty: "Your cart is empty. Add something from the collection.",
+      less: "One less {n}", more: "One more {n}", remove: "Remove", removeAria: "Remove {n}",
+      subtotal: "Subtotal", shipping: "Shipping", free: "Free", total: "Total",
+      shipMore: "Add {a} more for free shipping", shipDone: "You have free shipping", shipNone: "Free shipping from {a}",
+      checkout: "Check out", none: "Nothing matches your search.", reset: "Show everything", shown: "{c} products shown",
+      coTitle: "Check out", coSum: "{c}, {a} in total. This is a demo: nothing is charged.",
+      fName: "Full name", fEmail: "Email", fAddress: "Delivery address",
+      errAll: "Fill in every field to place the order.", errEmail: "Enter an email address like name@example.com.",
+      place: "Place demo order", doneTitle: "Demo order placed",
+      doneText: "Thanks, {n}. In a real store you would now see an order number and get a confirmation email. Nothing was charged.",
+      back: "Back to the collection",
+      footer: "Inkwell Supply is a fictional shop built as a storefront prototype. Next steps for a real store: a payment provider, an admin for products and orders, and hosting on your domain."
+    },
+    ar: {
+      notice: "متجر تجريبي بمنتجات نموذجية. الدفع غير مفعّل ولا يتم تنفيذ أي طلب حقيقي.",
+      tagline: "مستلزمات المكتب", searchLabel: "ابحث في المنتجات", searchPh: "ابحث عن أقلام، ورق، مصابيح",
+      cart: "السلة", langBtn: "English", langLabel: "Switch to English",
+      heroTitle: "أدوات مكتبية تستحق مكانها",
+      heroLede: "تسع أدوات يومية اختيرت لتدوم. شحن مجاني للطلبات من {a}",
+      heroCta: "تسوّق المجموعة", pickTag: "اختيار هذا الأسبوع",
+      perk1: "شحن مجاني للطلبات من {a}", perk2: "استرجاع خلال 30 يومًا", perk3: "شحن خلال يومين",
+      shopTitle: "المجموعة", catLabel: "تصفية حسب الفئة", sortBy: "ترتيب حسب",
+      cat_all: "الكل", cat_writing: "الكتابة", cat_paper: "الورق", cat_desk: "المكتب",
+      s_featured: "المميّزة", s_low: "السعر: من الأقل إلى الأعلى", s_high: "السعر: من الأعلى إلى الأقل", s_name: "الاسم",
+      add: "أضف", addFull: "أضف إلى السلة", addAria: "أضف {n} إلى السلة", view: "عرض {n}",
+      added: "تمت إضافة {n} إلى السلة", viewCart: "عرض السلة",
+      cartTitle: "سلة التسوق", close: "إغلاق", count: "عدد القطع: {c}", count1: "قطعة واحدة",
+      empty: "سلتك فارغة. أضف منتجًا من المجموعة.",
+      less: "إنقاص {n}", more: "زيادة {n}", remove: "إزالة", removeAria: "إزالة {n}",
+      subtotal: "المجموع الفرعي", shipping: "الشحن", free: "مجاني", total: "الإجمالي",
+      shipMore: "أضف {a} للحصول على شحن مجاني", shipDone: "حصلت على شحن مجاني", shipNone: "شحن مجاني للطلبات من {a}",
+      checkout: "إتمام الطلب", none: "لا توجد نتائج مطابقة.", reset: "عرض كل المنتجات", shown: "المنتجات المعروضة: {c}",
+      coTitle: "إتمام الطلب", coSum: "{c}، الإجمالي {a}. هذا عرض تجريبي ولن يتم خصم أي مبلغ.",
+      fName: "الاسم الكامل", fEmail: "البريد الإلكتروني", fAddress: "عنوان التوصيل",
+      errAll: "يرجى تعبئة جميع الحقول لإتمام الطلب.", errEmail: "أدخل بريدًا إلكترونيًا مثل name@example.com.",
+      place: "تأكيد الطلب التجريبي", doneTitle: "تم تسجيل الطلب التجريبي",
+      doneText: "شكرًا {n}. في المتجر الفعلي سيظهر لك رقم الطلب وتصلك رسالة تأكيد عبر البريد الإلكتروني. لم يتم خصم أي مبلغ.",
+      back: "العودة إلى المجموعة",
+      footer: "إنكويل سبلاي متجر افتراضي أُنشئ كنموذج أولي لواجهة متجر. الخطوات التالية لمتجر حقيقي: ربط بوابة دفع، ولوحة تحكم للمنتجات والطلبات، والاستضافة على نطاقك."
+    }
+  };
+
+  var CATS = ["all", "writing", "paper", "desk"];
+  var SORTS = ["featured", "low", "high", "name"];
+  var SHIPPING = 6, FREE_FROM = 60, SAR_PER_USD = 3.75;
+  var KEY_CART = "inkwell-demo-cart", KEY_LANG = "inkwell-demo-lang";
+  var FMT = {
+    en: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }),
+    ar: new Intl.NumberFormat("ar-SA-u-nu-latn", { style: "currency", currency: "SAR" })
+  };
+
+  var FMT_SHORT = {
+    en: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }),
+    ar: new Intl.NumberFormat("ar-SA-u-nu-latn", { style: "currency", currency: "SAR", maximumFractionDigits: 0 })
+  };
+
+  function store(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+    } catch (e) { /* storage is unavailable: state stays in memory */ }
+    return null;
+  }
+  function loadCart() {
+    var clean = {};
+    try {
+      var raw = JSON.parse(store(KEY_CART) || "{}");
+      Object.keys(raw).forEach(function (id) {
+        var n = Math.floor(Number(raw[id]));
+        if (BY_ID[id] && n > 0) clean[id] = Math.min(n, 99);
+      });
+    } catch (e) { /* ignore a broken saved cart */ }
+    return clean;
+  }
+
+  var state = { lang: store(KEY_LANG) === "ar" ? "ar" : "en", cat: "all", q: "", sort: "featured", cart: loadCart() };
+
+  function t(key, vars) {
+    var s = T[state.lang][key];
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split("{" + k + "}").join(vars[k]); });
+    return s;
+  }
+  function money(usd) { return FMT[state.lang].format(state.lang === "ar" ? usd * SAR_PER_USD : usd); }
+  function moneyShort(usd) {
+    var v = state.lang === "ar" ? usd * SAR_PER_USD : usd;
+    return v % 1 === 0 ? FMT_SHORT[state.lang].format(v) : money(usd);
+  }
+  function tr(obj) { return obj[state.lang]; }
+  function countLabel(c) { return c === 1 ? t("count1") : t("count", { c: c }); }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $("grid"), chips = $("chips"), lines = $("lines"), sums = $("sums"), sortSel = $("sort");
+  var drawer = $("cart"), scrim = $("scrim"), toggle = $("cartToggle"), toast = $("toast");
+  var productDlg = $("productDlg"), checkoutDlg = $("checkoutDlg");
+  var toastTimer = null;
+
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function artBox(tag, p, attrs) {
+    var n = el(tag, attrs);
+    n.style.setProperty("--tone", p.tone);
+    n.innerHTML = p.art;
+    return n;
+  }
+  var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#2F4BFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function renderStatic() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (n) { n.textContent = t(n.getAttribute("data-t")); });
+    $("q").placeholder = t("searchPh");
+    $("langBtn").textContent = t("langBtn");
+    $("langBtn").setAttribute("aria-label", t("langLabel"));
+    $("closeCart").setAttribute("aria-label", t("close"));
+    $("heroLede").textContent = t("heroLede", { a: moneyShort(FREE_FROM) });
+    var lamp = BY_ID.lamp;
+    $("pickArt").innerHTML = lamp.art;
+    $("pickName").textContent = tr(lamp.name);
+    $("pickPrice").textContent = money(lamp.price);
+    $("pickAdd").textContent = t("add");
+    $("pickAdd").setAttribute("aria-label", t("addAria", { n: tr(lamp.name) }));
+    var perks = $("perks");
+    perks.textContent = "";
+    [t("perk1", { a: moneyShort(FREE_FROM) }), t("perk2"), t("perk3")].forEach(function (text) {
+      var li = el("li");
+      li.innerHTML = CHECK;
+      li.appendChild(el("span", null, text));
+      perks.appendChild(li);
+    });
+    chips.setAttribute("aria-label", t("catLabel"));
+    chips.textContent = "";
+    CATS.forEach(function (c) {
+      chips.appendChild(el("button", { type: "button", "class": "chip", "data-cat": c, "aria-pressed": String(c === state.cat) }, t("cat_" + c)));
+    });
+    sortSel.textContent = "";
+    SORTS.forEach(function (s) {
+      var o = el("option", { value: s }, t("s_" + s));
+      if (s === state.sort) o.selected = true;
+      sortSel.appendChild(o);
+    });
+  }
+
+  function visibleProducts() {
+    var q = state.q.trim().toLowerCase();
+    var list = PRODUCTS.filter(function (p) {
+      var hay = [p.name.en, p.name.ar, p.kind.en, p.kind.ar, T.en["cat_" + p.cat], T.ar["cat_" + p.cat]].join(" ").toLowerCase();
+      return (state.cat === "all" || p.cat === state.cat) && (!q || hay.indexOf(q) !== -1);
+    });
+    if (state.sort === "low") list.sort(function (a, b) { return a.price - b.price; });
+    if (state.sort === "high") list.sort(function (a, b) { return b.price - a.price; });
+    if (state.sort === "name") list.sort(function (a, b) { return tr(a.name).localeCompare(tr(b.name), state.lang); });
+    return list;
+  }
+
+  function renderGrid() {
+    var list = visibleProducts();
+    grid.textContent = "";
+    if (!list.length) {
+      var li = el("li", { "class": "empty" });
+      li.appendChild(document.createTextNode(t("none") + " "));
+      li.appendChild(el("button", { type: "button", "data-reset": "1" }, t("reset")));
+      grid.appendChild(li);
+    }
+    list.forEach(function (p) {
+      var name = tr(p.name);
+      var li = el("li", { "class": "cell" });
+      var shot = el("div", { "class": "shot" });
+      shot.appendChild(artBox("button", p, { type: "button", "class": "art", "data-open": p.id, "aria-label": t("view", { n: name }) }));
+      shot.appendChild(el("button", { type: "button", "class": "pill dark add", "data-add": p.id, "aria-label": t("addAria", { n: name }) }, "+ " + t("add")));
+      var info = el("div", { "class": "info" });
+      var h = el("h3", { "class": "name" });
+      h.appendChild(el("button", { type: "button", "data-open": p.id }, name));
+      info.appendChild(h);
+      info.appendChild(el("span", { "class": "price" }, money(p.price)));
+      info.appendChild(el("span", { "class": "kind" }, tr(p.kind)));
+      li.appendChild(shot);
+      li.appendChild(info);
+      grid.appendChild(li);
+    });
+    $("status").textContent = t("shown", { c: list.length });
+  }
+
+  function totals() {
+    var count = 0, subtotal = 0;
+    Object.keys(state.cart).forEach(function (id) {
+      count += state.cart[id];
+      subtotal += state.cart[id] * BY_ID[id].price;
+    });
+    var shipping = count === 0 || subtotal >= FREE_FROM ? 0 : SHIPPING;
+    return { count: count, subtotal: subtotal, shipping: shipping, total: subtotal + shipping };
+  }
+
+  function renderCart(freshId) {
+    var tt = totals();
+    lines.textContent = "";
+    sums.textContent = "";
+    $("cartCount").textContent = tt.count;
+    $("checkoutBtn").disabled = !tt.count;
+    $("shipBar").style.width = Math.min(100, Math.round(tt.subtotal / FREE_FROM * 100)) + "%";
+    $("shipMsg").textContent = !tt.count ? t("shipNone", { a: moneyShort(FREE_FROM) })
+      : tt.subtotal >= FREE_FROM ? t("shipDone") : t("shipMore", { a: money(FREE_FROM - tt.subtotal) });
+
+    if (!tt.count) {
+      lines.appendChild(el("li", { "class": "cart-empty" }, t("empty")));
+      return;
+    }
+    Object.keys(state.cart).forEach(function (id) {
+      var p = BY_ID[id], n = state.cart[id], name = tr(p.name);
+      var li = el("li", id === freshId ? { "class": "fresh" } : null);
+      li.appendChild(artBox("div", p, { "class": "thumb" }));
+      li.appendChild(el("span", { "class": "title" }, name));
+      li.appendChild(el("span", { "class": "amount" }, money(p.price * n)));
+      var q = el("span", { "class": "qty" });
+      q.appendChild(el("button", { type: "button", "class": "step", "data-dec": id, "aria-label": t("less", { n: name }) }, "\u2212"));
+      q.appendChild(el("span", { "class": "n" }, String(n)));
+      q.appendChild(el("button", { type: "button", "class": "step", "data-inc": id, "aria-label": t("more", { n: name }) }, "+"));
+      li.appendChild(q);
+      li.appendChild(el("button", { type: "button", "class": "remove", "data-del": id, "aria-label": t("removeAria", { n: name }) }, t("remove")));
+      lines.appendChild(li);
+    });
+    [[t("subtotal"), money(tt.subtotal), ""],
+     [t("shipping"), tt.shipping ? money(tt.shipping) : t("free"), ""],
+     [t("total"), money(tt.total), "total"]].forEach(function (row) {
+      var d = el("div", row[2] ? { "class": row[2] } : null);
+      d.appendChild(el("dt", null, row[0]));
+      d.appendChild(el("dd", null, row[1]));
+      sums.appendChild(d);
+    });
+  }
+
+  function setQty(id, n, announce) {
+    if (!BY_ID[id]) return;
+    if (n <= 0) delete state.cart[id]; else state.cart[id] = Math.min(n, 99);
+    store(KEY_CART, JSON.stringify(state.cart));
+    renderCart(announce ? id : null);
+    if (announce) {
+      var badge = $("cartCount");
+      badge.classList.remove("bump");
+      void badge.offsetWidth;
+      badge.classList.add("bump");
+      if (!drawer.classList.contains("open")) showToast(t("added", { n: tr(BY_ID[id].name) }));
+    }
+  }
+
+  function showToast(msg) {
+    $("toastMsg").textContent = msg;
+    toast.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("on"); }, 3200);
+  }
+
+  function openCart(open) {
+    drawer.classList.toggle("open", open);
+    scrim.classList.toggle("on", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) { toast.classList.remove("on"); $("closeCart").focus(); }
+  }
+
+  function closeBtn(dlg) {
+    var x = el("button", { type: "button", "class": "icon-btn x", "aria-label": t("close") }, "\u00d7");
+    x.onclick = function () { dlg.close(); };
+    return x;
+  }
+
+  function openProduct(id) {
+    var p = BY_ID[id];
+    if (!p) return;
+    var qty = 1;
+    productDlg.textContent = "";
+    var wrap = el("div", { "class": "dlg" });
+    var body = el("div", { "class": "body" });
+    body.appendChild(el("h3", { id: "pTitle" }, tr(p.name)));
+    body.appendChild(el("p", { "class": "kind" }, t("cat_" + p.cat) + ", " + tr(p.kind)));
+    body.appendChild(el("p", null, tr(p.text)));
+    body.appendChild(el("p", { "class": "price big" }, money(p.price)));
+    var row = el("div", { "class": "row" });
+    var q = el("span", { "class": "qty" });
+    var dec = el("button", { type: "button", "class": "step", "aria-label": t("less", { n: "" }) }, "\u2212");
+    var num = el("span", { "class": "n", "aria-live": "polite" }, "1");
+    var inc = el("button", { type: "button", "class": "step", "aria-label": t("more", { n: "" }) }, "+");
+    q.appendChild(dec); q.appendChild(num); q.appendChild(inc);
+    var add = el("button", { type: "button", "class": "pill primary" }, t("addFull"));
+    row.appendChild(q); row.appendChild(add);
+    body.appendChild(row);
+    wrap.appendChild(artBox("div", p, { "class": "art" }));
+    wrap.appendChild(body);
+    productDlg.appendChild(wrap);
+    productDlg.appendChild(closeBtn(productDlg));
+    dec.onclick = function () { qty = Math.max(1, qty - 1); num.textContent = qty; };
+    inc.onclick = function () { qty = Math.min(99, qty + 1); num.textContent = qty; };
+    add.onclick = function () { productDlg.close(); setQty(id, (state.cart[id] || 0) + qty, true); };
+    productDlg.showModal();
+  }
+
+  function openCheckout() {
+    var tt = totals();
+    if (!tt.count) return;
+    openCart(false);
+    checkoutDlg.textContent = "";
+    var f = el("form", { "class": "checkout", novalidate: "" });
+    f.appendChild(el("h3", { id: "cTitle" }, t("coTitle")));
+    f.appendChild(el("p", null, t("coSum", { c: countLabel(tt.count), a: money(tt.total) })));
+    [["name", t("fName"), "text", "name"], ["email", t("fEmail"), "email", "email"]].forEach(function (d) {
+      var w = el("div", { "class": "field" });
+      w.appendChild(el("label", { "for": "f-" + d[0] }, d[1]));
+      w.appendChild(el("input", { id: "f-" + d[0], name: d[0], type: d[2], autocomplete: d[3], required: "" }));
+      f.appendChild(w);
+    });
+    var w = el("div", { "class": "field" });
+    w.appendChild(el("label", { "for": "f-address" }, t("fAddress")));
+    w.appendChild(el("textarea", { id: "f-address", name: "address", autocomplete: "street-address", required: "" }));
+    f.appendChild(w);
+    var err = el("p", { role: "alert" });
+    f.appendChild(err);
+    f.appendChild(el("button", { type: "submit", "class": "pill primary wide" }, t("place")));
+    checkoutDlg.appendChild(f);
+    checkoutDlg.appendChild(closeBtn(checkoutDlg));
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      var bad = Array.prototype.filter.call(f.elements, function (n) { return n.willValidate && !n.checkValidity(); })[0];
+      if (bad) {
+        err.textContent = bad.name === "email" && bad.value.trim() ? t("errEmail") : t("errAll");
+        bad.focus();
+        return;
+      }
+      var first = f.elements.name.value.trim().split(/\s+/)[0];
+      state.cart = {};
+      store(KEY_CART, "{}");
+      renderCart();
+      checkoutDlg.textContent = "";
+      var d = el("div", { "class": "done" });
+      var tick = el("div", { "class": "tick" });
+      tick.innerHTML = CHECK.replace("#2F4BFF", "#FFFFFF");
+      d.appendChild(tick);
+      d.appendChild(el("h3", { id: "cTitle" }, t("doneTitle")));
+      d.appendChild(el("p", null, t("doneText", { n: first })));
+      var b = el("button", { type: "button", "class": "pill dark" }, t("back"));
+      b.onclick = function () { checkoutDlg.close(); };
+      d.appendChild(b);
+      checkoutDlg.appendChild(d);
+      b.focus();
+    };
+    checkoutDlg.showModal();
+  }
+
+  function renderAll() { renderStatic(); renderGrid(); renderCart(); }
+
+  $("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    store(KEY_LANG, state.lang);
+    toast.classList.remove("on");
+    renderAll();
+  });
+  chips.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cat]");
+    if (!b) return;
+    state.cat = b.getAttribute("data-cat");
+    renderStatic(); renderGrid();
+  });
+  $("q").addEventListener("input", function (e) { state.q = e.target.value; renderGrid(); });
+  sortSel.addEventListener("change", function (e) { state.sort = e.target.value; renderGrid(); });
+  document.addEventListener("click", function (e) {
+    var add = e.target.closest("[data-add]"), open = e.target.closest("[data-open]"), reset = e.target.closest("[data-reset]");
+    if (add) { var id = add.getAttribute("data-add"); setQty(id, (state.cart[id] || 0) + 1, true); }
+    else if (open) openProduct(open.getAttribute("data-open"));
+    else if (reset) { state.q = ""; state.cat = "all"; $("q").value = ""; renderStatic(); renderGrid(); }
+  });
+  lines.addEventListener("click", function (e) {
+    var inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), del = e.target.closest("[data-del]");
+    if (inc) { var a = inc.getAttribute("data-inc"); setQty(a, state.cart[a] + 1); }
+    if (dec) { var b = dec.getAttribute("data-dec"); setQty(b, state.cart[b] - 1); }
+    if (del) setQty(del.getAttribute("data-del"), 0);
+  });
+  toggle.addEventListener("click", function () { openCart(!drawer.classList.contains("open")); });
+  $("closeCart").addEventListener("click", function () { openCart(false); toggle.focus(); });
+  $("toastView").addEventListener("click", function () { openCart(true); });
+  scrim.addEventListener("click", function () { openCart(false); });
+  $("checkoutBtn").addEventListener("click", openCheckout);
+  [productDlg, checkoutDlg].forEach(function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && drawer.classList.contains("open")) openCart(false);
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
